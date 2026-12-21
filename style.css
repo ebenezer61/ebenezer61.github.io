@@ -159,3 +159,24 @@ footer p { margin: 0 0 .4rem; }
 	.hero h1 { font-size: 2rem; }
 	section { padding: 2.5rem 0; }
 }
+
+/* --- Blog posts -------------------------------------------------- */
+
+.math-post-body h2, .math-post-body h3 { margin: 1.5em 0 .5em; }
+.math-post-body blockquote {
+	border-left: 3px solid var(--border);
+	padding-left: 1em;
+	margin: 1.2em 0;
+	color: var(--text-muted);
+}
+.math-post-body mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.math-post-body pre {
+	overflow-x: auto;
+	padding: .9rem 1rem;
+	background: var(--accent-soft);
+	border-radius: var(--radius);
+	font-size: .85rem;
+	line-height: 1.5;
+}
+.math-post-body code { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+.math-post-body img { max-width: 100%; height: auto; }

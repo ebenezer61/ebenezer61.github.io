@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>The Fritz John necessary condition &middot; Anna Liang</title>
+		<meta name="description" content="First-order optimality without the regular-point assumption: the Fritz John condition, its proof by penalty approximation, and its link back to KKT." />
+		<meta name="author" content="Anna Liang" />
+		<link rel="stylesheet" href="../../style.css" />
+		<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-family='Georgia,serif'>A</text></svg>" />
+
+		<script src="../math.js"></script>
+		<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+	</head>
+	<body>
+
+		<header class="hero">
+			<div class="wrap">
+				<p><a href="../../">Home</a> / <a href="../">Blog</a></p>
+				<h1>The Fritz John necessary condition</h1>
+				<p class="role">2026-12-21</p>
+			</div>
+		</header>
+
+		<main>
+			<section>
+				<div class="wrap math-post-body">
+<p>
+This is a lecture note for personal study. But it's still interesting, so I just leave some article comes from the discussion with Muse.ai.
+</p>
+<hr>
+    <p>The KKT (Karush–Kuhn–Tucker) condition are cornerstone of first-order optimality theory. Nevertheless, they rely on an often-overlooked assumption: a <em>local minimum $x^*$ need to satisfy some <strong>constraint qualification (CQ)</strong>.</em> A common example is the regular-point (LICQ) condition, which requires the active constraint gradients at $x^*$ to be linearly independent</p>
+
+    <p>When the assumption fails, KKT can break down. The <strong>Fritz John necessary condition </strong> steps in without regular-point assumption, giving a first-order condition for general differentiable nonlinear optimization problems.</p>
+
+    <hr>
+
+    <h2>1. Core Intuition: What Happens When We drop Regularity?</h2>
+
+    <p>To see the essence of the Fritz-John condition, let's start with an equality-constrained problem:</p>
+
+    <div class="math-block">
+      $$\min_x \; f(x) \quad \text{s.t.} \quad f_i(x) = 0 \quad (i = 1, \dots, m)$$
+    </div>
+
+    <p>If $x^*$ is a local minium, without assuming that $\{\nabla f_i{x^*}\}$ is linearly independent, there exist scalars $\mu_0^* \ge 0$ and $\mu_1^*, \dots, \mu_m^*$, <strong> not all zero</strong>, such that: </p>
+
+    <div class="math-block">
+      $$\mu_0^* \nabla f(x^*) + \sum_{i=1}^m \mu_i^* \nabla f_i(x^*) = 0$$
+    </div>
+
+    <p> Compared with the standard Lagrange/KKT stationarily condition, this simply puts a multiplier $\mu_0^*$ in front of $\nabla f(x^*)$ . That single multiplier splits the picture into two cases: </p>
+
+    <ol>
+	  <li><strong>If $x^*$ is a regular point</strong>: $\{\nabla f_i(x^*)\}$ is linearly independent, so $\mu_0^*$ cannot be $0$; otherwise all $\mu_i^*$ would also have to be $0$, contradicting the nonzero requirement. Dividing through by $\mu_0^*$, equivalently setting $\mu_0^* = 1$, recovers the familiar KKT/Lagrange condition.</li>
+      <li><strong>When $x^*$ is not a regular point:</strong> $\{\nabla f_i(x^*)\}$ is linearly dependent, so there already exist multipliers $\mu_1^*, \dots, \mu_m^*$ (not all zero) with $\sum_{i=1}^m \mu_i^* \nabla f_i(x^*) = 0$. Setting <strong>$\mu_0^* = 0$</strong> makes the condition hold automatically.</li>
+    </ol>
+    <p>In short, the Fritz–John condition always holds under differentiability, at the cost that when $\mu_0^* = 0$, the multipliers carry no information about the objective $f(x)$.</p>
+
+    <hr>
+    
+    <h2>2. Theorem Statement: Fritz–John Necessary Condition</h2>
+    <p> Now consider the general nonlinear optimization problem:</p>
+    <div class="math-block">
+      $$\min_x \; f(x) \quad \text{s.t.} \quad f_i(x) = 0 \; (i = 1, \dots, m), \quad h_j(x) \le 0 \; (j = 1, \dots, p)$$
+    </div>
+
+    <p>where $f$, $g_j$, and $h_i$ are continuously differentiable ($C^1$) on an open set containing a feasible point $x^*$. Suppose $x^*$ is a local minimum of this problem. Then there exist scalars $($Fritz-John multipliers$)$ $\mu_0^* \in \mathbb{R}$, $\mu^* = (\mu_1^*, \dots, \mu_p^*) \in \mathbb{R}^p$, and $\lambda^* = (\lambda_1^*, \dots, \lambda_m^*) \in \mathbb{R}^m$, <strong>not all zero</strong>, such that:</p>
+    <ol>
+<li><strong>Nonnegativity of objective and inequality multipliers:</strong> $\mu_0^* \ge 0$ and $\mu_j^* \ge 0$ for all $j = 1, \dots, r$ (while the equality multipliers $\lambda_i^*$ are unrestricted in sign).</li>
+    <li><strong>Stationarity (vanishing gradient of the Fritz–John Lagrangian):</strong>
+      <div class="math-block">
+        $$\mu_0^* \nabla f(x^*) + \sum_{j=1}^{r} \mu_j^* \nabla g_j(x^*) + \sum_{i=1}^{m} \lambda_i^* \nabla h_i(x^*) = 0$$
+      </div>
+    </li>
+    <li><strong>Complementary slackness (for inequality constraints):</strong>
+      <div class="math-block">
+        $$\mu_j^* g_j(x^*) = 0 \quad \text{for all } j = 1, \dots, r$$
+      </div>
+    </li>
+    </ol>
+    
+    <p><strong>Remark:</strong> Unlike the KKT conditions, this theorem imposes no constraint qualification (CQ). If $\mu_0^* > 0$, dividing through by $\mu_0^*$ yields the standard KKT necessary conditions; if $\mu_0^* = 0$, the condition degenerates into a geometric/feasibility-related degeneracy statement on the active constraint gradients.</p>
+
+    <hr>
+
+<h2>3. Proof Details: Quadratic Penalty Approximation and Multiplier Normalization</h2>
+
+<p>The classical proof of the Fritz–John theorem does not rely on the implicit function theorem or tangent-cone analysis. Instead, it uses a direct idea: <strong>replace the constrained problem with a quadratic penalty approximation, then normalize the potentially diverging multipliers onto the unit sphere before passing to a limit.</strong></p>
+
+<h3>Step 1: Construct the Penalty Function and Prove $x^{(k)} \to x^*$</h3>
+
+<p>Since $x^*$ is a local minimum, we can choose a small closed ball (a compact set) $S$ centered at $x^*$ such that $x^*$ achieves the smallest objective value among all feasible points in $S$.</p>
+
+<p>On $S$, define the $k$-th penalty objective $F^k(x)$, and let $x^{(k)} \in S$ be a global minimizer of $F^k$ over $S$:</p>
+
+<div class="math-block">
+  $$F^k(x) = f(x) + \frac{k}{2}\sum_{i=1}^m \big(f_i(x)\big)^2 + \frac{k}{2}\sum_{j=1}^p \big(h_j^+(x)\big)^2 + \frac{1}{2}\|x - x^*\|^2$$
+</div>
+
+<p>Here $h_j^+(x) = \max\{0, h_j(x)\}$ penalizes violated inequality constraints, and the proximal term $\frac{1}{2}\|x - x^*\|^2$ ensures that any limit point uniquely locks back onto $x^*$.</p>
+
+<p>Because $x^* \in S$ is feasible ($f_i(x^*) = 0$ and $h_j^+(x^*) = 0$), for every $k$ we have:</p>
+
+<div class="math-block">
+  $$F^k(x^{(k)}) \le F^k(x^*) = f(x^*) \tag{A}$$
+</div>
+
+<p>From $(A)$, two key conclusions follow:</p>
+
+<ul>
+  <li><strong>Feasibility of limit points:</strong> Since $f$ is bounded on the compact set $S$, as $k \to \infty$ we must have $\sum_{i=1}^m (f_i(x^{(k)}))^2 \to 0$ and $\sum_{j=1}^p (h_j^+(x^{(k)}))^2 \to 0$; otherwise the penalty terms would drive $F^k(x^{(k)}) \to \infty$, contradicting $(A)$. Hence any limit point $\bar{x} \in S$ of $\{x^{(k)}\}$ satisfies $f_i(\bar{x}) = 0$ and $h_j(\bar{x}) \le 0$, so $\bar{x}$ is feasible.</li>
+  <li><strong>Convergence to the local minimum $x^*$:</strong> Dropping the nonnegative penalty terms in $(A)$ and passing to the limit gives $f(\bar{x}) + \frac{1}{2}\|\bar{x} - x^*\|^2 \le f(x^*)$. Since $\bar{x} \in S$ is feasible, local optimality of $x^*$ implies $f(x^*) \le f(\bar{x})$. Combining both inequalities forces $\|\bar{x} - x^*\| = 0$, i.e., $\bar{x} = x^*$.</li>
+</ul>
+
+<p>Thus the entire sequence satisfies <strong>$x^{(k)} \to x^*$</strong>, and for $k$ sufficiently large, $x^{(k)}$ lies strictly in the <strong>interior</strong> of $S$ rather than on the boundary.</p>
+
+<h3>Step 2: First-Order Condition and Multiplier Normalization</h3>
+
+<p>Define the auxiliary multiplier sequences:</p>
+
+<div class="math-block">
+  $$\xi_i^{(k)} = k f_i(x^{(k)}), \qquad \zeta_j^{(k)} = k h_j^+(x^{(k)}) \tag{1}$$
+</div>
+
+<p>Once $k$ is large enough that $x^{(k)}$ lies in the interior of $S$, it must satisfy the unconstrained first-order necessary condition $\nabla F^k(x^{(k)}) = 0$. Since $(h_j^+(x))^2$ is differentiable with gradient $2 h_j^+(x)\nabla h_j(x)$, expanding yields:</p>
+
+<div class="math-block">
+  $$\nabla f(x^{(k)}) + \sum_{i=1}^m \xi_i^{(k)} \nabla f_i(x^{(k)}) + \sum_{j=1}^p \zeta_j^{(k)} \nabla h_j(x^{(k)}) + (x^{(k)} - x^*) = 0$$
+</div>
+
+<p>The catch is that as $k \to \infty$, the multipliers $\xi_i^{(k)}$ and $\zeta_j^{(k)}$ may blow up, preventing a direct limit.</p>
+
+<p>To fix this, introduce the <strong>normalization factor</strong> $\delta^{(k)}$ to project the multiplier vector onto the unit sphere:</p>
+
+<div class="math-block">
+  $$\delta^{(k)} = \sqrt{1 + \sum_{i=1}^m \big(\xi_i^{(k)}\big)^2 + \sum_{j=1}^p \big(\zeta_j^{(k)}\big)^2}$$
+</div>
+
+<p>and define the normalized multipliers:</p>
+
+<div class="math-block">
+  $$\lambda^{(k)} = \frac{1}{\delta^{(k)}}, \qquad \lambda_j^{(k)} = \frac{\zeta_j^{(k)}}{\delta^{(k)}}, \qquad \mu_i^{(k)} = \frac{\xi_i^{(k)}}{\delta^{(k)}} \tag{2}$$
+</div>
+
+<p>Dividing the first-order condition through by $\delta^{(k)}$ gives:</p>
+
+<div class="math-block">
+  $$\lambda^{(k)} \nabla f(x^{(k)}) + \sum_{i=1}^m \mu_i^{(k)} \nabla f_i(x^{(k)}) + \sum_{j=1}^p \lambda_j^{(k)} \nabla h_j(x^{(k)}) + \frac{1}{\delta^{(k)}}(x^{(k)} - x^*) = 0 \tag{B}$$
+</div>
+
+<h3>Step 3: Extract a Convergent Subsequence and Verify the Conditions</h3>
+
+<p>By construction, the normalized multipliers always lie on the unit sphere:</p>
+
+<div class="math-block">
+  $$\big(\lambda^{(k)}\big)^2 + \sum_{j=1}^p \big(\lambda_j^{(k)}\big)^2 + \sum_{i=1}^m \big(\mu_i^{(k)}\big)^2 = 1 \tag{3}$$
+</div>
+
+<p>Because the unit sphere is compact (closed and bounded), the Bolzano–Weierstrass theorem guarantees a subsequence converging to some limit $(\lambda^*, \lambda_1^*, \dots, \lambda_p^*, \mu_1^*, \dots, \mu_m^*)$. <em>(Note: if $\delta^{(k)} \to \infty$ along this subsequence, then $\lambda^* = \lim 1/\delta^{(k)} = 0$.)</em></p>
+
+<p>Passing to the limit along this subsequence in $(B)$—using $x^{(k)} \to x^*$, $\delta^{(k)} \ge 1$ (so $\frac{1}{\delta^{(k)}}(x^{(k)} - x^*) \to 0$), and $f, f_i, h_j \in C^1$—yields the four conditions:</p>
+
+<div class="clearfix">
+  <ol>
+    <li><strong>Stationarity (i):</strong> Taking the limit directly in $(B)$ gives
+      <div class="math-block">
+        $$\lambda^* \nabla f(x^*) + \sum_{i=1}^m \mu_i^* \nabla f_i(x^*) + \sum_{j=1}^p \lambda_j^* \nabla h_j(x^*) = 0$$
+      </div>
+    </li>
+    <li><strong>Nonnegativity (ii):</strong> From $(1)$, $(2)$, $h_j^+ \ge 0$, and $\delta^{(k)} &gt; 0$, we have $\lambda^{(k)} &gt; 0$ and $\lambda_j^{(k)} \ge 0$ for every $k$, so in the limit $\lambda^* \ge 0$ and $\lambda_j^* \ge 0$.</li>
+    <li><strong>Nontriviality (iii):</strong> Taking the limit in $(3)$ preserves the unit-norm identity, so the multipliers cannot all be zero.</li>
+    <li><strong>Neighborhood violation property (iv):</strong> For any index with $\mu_i^* \ne 0$ or $\lambda_j^* \ne 0$, sufficiently large $k$ along the subsequence satisfies $\mu_i^* \mu_i^{(k)} &gt; 0$ or $\lambda_j^* \lambda_j^{(k)} &gt; 0$. Combined with $(1)$ and $(2)$,
+      <div class="math-block">
+        $$k f_i(x^{(k)}) = \delta^{(k)}\mu_i^{(k)}, \qquad k h_j^+(x^{(k)}) = \delta^{(k)}\lambda_j^{(k)}$$
+      </div>
+      which yields $\mu_i^* f_i(x^{(k)}) &gt; 0$ and $\lambda_j^* h_j(x^{(k)}) &gt; 0$ (for active/violated terms). Since $x^{(k)} \to x^*$, every neighborhood $N$ of $x^*$ contains some $x^{(k)}$ for large $k$, establishing (iv). <span class="qed">$\blacksquare$</span>
+    </li>
+  </ol>
+</div>
+
+    <hr>
+
+    <h2>4. From Fritz–John Back to KKT</h2>
+
+    <p>The cleverest part of the proof is normalizing the potentially blowing-up penalty multipliers by $\delta^{(k)}$ onto the unit sphere so a limit is guaranteed to exist; the sole price of this unconditional guarantee is that the objective multiplier $\lambda^*$ may vanish to $0$.</p>
+
+    <p>In optimization theory, then, <strong>the Fritz–John condition usually acts as a stepping stone</strong>: once you add a constraint qualification (such as <strong>LICQ</strong>, <strong>MFCQ</strong>, or <strong>Slater's condition</strong> in the convex case) and rule out $\lambda^* = 0$ by contradiction (so $\lambda^* &gt; 0$), dividing the stationarity equation through by $\lambda^*$ upgrades Fritz–John right back into the familiar KKT conditions.</p>
+
+    <h2>References</h2>
+
+    <ul>
+      <li>Fritz, J. (1948). <em>An extension of Kuhn–Tucker's theorem on programming</em>. (Classic Fritz–John optimality framework.)</li>
+      <li>Mangasarian, O. L. (1994). <em>Nonlinear Programming</em>. SIAM. (Standard reference for penalty-based proofs and Fritz–John conditions.)</li>
+      <li>Bertsekas, D. P. (2016). <em>Nonlinear Programming</em> (3rd ed.). Athena Scientific. (Covers Fritz–John necessary conditions, constraint qualifications, and sequential penalty arguments.)</li>
+      <li>Bazaraa, M. S., Sherali, H. D., &amp; Shetty, C. M. (2006). <em>Nonlinear Programming: Theory and Algorithms</em> (3rd ed.). Wiley.</li>
+    </ul>
+  
+				</div>
+			</section>
+		</main>
+
+		<footer>
+			<div class="wrap">
+				<p>&copy; 2026 Chia-chun Liang</p>
+			</div>
+		</footer>
+
+	</body>
+</html>

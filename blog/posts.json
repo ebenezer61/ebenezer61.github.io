@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "convex-optim-Fritz-John-necessary-condition",
+    "title": "The Fritz John necessary condition",
+    "date": "2026-12-21",
+    "summary": "First-order optimality without the regular-point assumption, and how it leads back to KKT.",
+    "tags": [
+      "Convex Optimization",
+      "Course Notes"
+    ]
+  },
+  {
+    "slug": "convex-optim-gradient-descent-get-lost",
+    "title": "Why models would not get lost in gradient descent?",
+    "date": "2026-12-21",
+    "summary": "Smoothness, sufficient decrease and Armijo backtracking: the classical guarantees behind gradient descent.",
+    "tags": [
+      "Convex Optimization",
+      "Course Notes"
+    ]
+  },
+  {
+    "slug": "two-probability-problem",
+    "title": "Two questions that reminds me of the definition of probability",
+    "date": "2026-12-21",
+    "summary": "Really simple but I want to share.",
+    "tags": [
+      "Probability",
+      "Math"
+    ]
+  },
+  {
+    "slug": "hello-world",
+    "title": "Hello, world",
+    "date": "2026-12-21",
+    "summary": "First post. Test and complain about myself. (Chinese)",
+    "tags": [
+      "Meta"
+    ]
+  }
+]
