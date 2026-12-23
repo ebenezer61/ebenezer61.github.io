@@ -37,5 +37,16 @@
     "tags": [
       "Meta"
     ]
+  },
+  {
+    "slug": "orderbook-sim",
+    "title": "Crazy market and effort to survive",
+    "date": "2026-12-23",
+    "summary": "Simple simulation to study the market dynamics",
+    "tags": [
+      "Finance",
+      "Probability",
+      "Math"
+    ]
   }
 ]

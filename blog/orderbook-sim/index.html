@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Crazy market and effort to survive &middot; Anna Liang</title>
+		<meta name="description" content="Simple simulation to study the market dynamics" />
+		<meta name="author" content="Anna Liang" />
+		<link rel="stylesheet" href="../../style.css" />
+
+                <script src="../math.js"></script>
+                <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+		<style>
+		  .book .ask { color: #c0392b;}
+                  .book .bid { color: #1e8449;}
+                  .tldr {
+                    border-left: 3px solid var(--accent);
+                    padding: 0.5em 1em;
+                    background: var(--accent-soft);
+                  }
+		</style>
+
+	</head>
+	<body>
+
+		<header class="hero">
+			<div class="wrap">
+                                <p><a href="../../">Home</a> / <a href="../">Blog</a></p>
+				<h1>Crazy market and effort to survive.</h1>
+				<p class="subtitle">
+					"If you are going to use probability to model a financial market, then you had better use the right kind of probability. Real markets are wild." (Benoît B. Mandelbrot)
+				</p>
+				<p class="role">2026-12-23</p>
+			</div>
+		</header>
+
+		<main>
+			<div class="wrap math-post-body">
+			<p class="tldr"><strong>TL;DR:</strong> I study price formation in a simulated order book, from a market where the fair value is common knowledge to one where traders act on noisy beliefs. Hiding the fair value raises trading from 13.2 to 15.3 trades per second, while the pricing error grows from 1.53 to 2.18 ticks. Add fat-tail jumps and a circuit breaker, and the halt only postpones the adjustment; the book still remembers the pre-crash price.</p>
+			<p>In the world of capital markets, prices give us a quick view of current supply and demand, and many people have tried to describe or formulate market dynamics. Consider the stock market, which looks simple to study. Buyers want to buy at a lower price, while sellers want to sell at a higher price. An order book matches them by price first, then time: a buyer who bids higher, or a seller who asks lower, gets filled first. Among orders at the same price, the earlier one goes first. </p>
+			<pre><code class="language-python">import random
+import sys
+import time
+from collections import deque
+
+
+class Order:
+    __slots__ = ("id", "side", "price", "qty", "owner")
+
+    def __init__(self, oid, side, price, qty, owner):
+        self.id = oid        # increasing id = arrival time (time priority)
+        self.side = side      # "buy" or "sell"
+        self.price = price    # limit price in ticks, None = market order
+        self.qty = qty        # remaining quantity
+        self.owner = owner
+
+
+class OrderBook:
+    """Price levels: dict price -&gt; FIFO queue of orders."""
+
+    def __init__(self):
+        self.bids = {}   # buy orders resting in the book
+        self.asks = {}   # sell orders resting in the book
+        self.next_id = 1
+        self.trades = []  # (price, qty, taker_side) for every fill
+
+    def best_bid(self):
+        return max(self.bids) if self.bids else None
+
+    def best_ask(self):
+        return min(self.asks) if self.asks else None
+
+    def submit(self, side, price, qty, owner):
+        """Send an order in. Returns the list of fills it got.
+
+        Matching rule: while the order crosses the opposite best price,
+        trade against the oldest order at that price, at *that* price
+        (the resting maker's price). Whatever is left rests in the book
+        (limit order) or is cancelled (market order).
+        """
+        order = Order(self.next_id, side, price, qty, owner)
+        self.next_id += 1
+        fills = []
+        opposite = self.asks if side == "buy" else self.bids
+
+        while order.qty &gt; 0 and opposite:
+            best = min(opposite) if side == "buy" else max(opposite)
+            if price is not None:
+                if side == "buy" and best &gt; price:
+                    break  # cheapest ask is above my limit: no trade
+                if side == "sell" and best &lt; price:
+                    break  # highest bid is below my limit: no trade
+            queue = opposite[best]
+            maker = queue[0]  # oldest order at this price (time priority)
+            traded = min(order.qty, maker.qty)
+            order.qty -= traded
+            maker.qty -= traded
+            fills.append((best, traded))
+            self.trades.append((best, traded, side))
+            if maker.qty == 0:
+                queue.popleft()
+                if not queue:
+                    del opposite[best]
+
+        if order.qty &gt; 0 and price is not None:
+            book = self.bids if side == "buy" else self.asks
+            book.setdefault(price, deque()).append(order)
+        return fills
+
+    def cancel_owner(self, owner):
+        """Cancel every resting order of one owner (market makers requote)."""
+        for book in (self.bids, self.asks):
+            for price in list(book):
+                queue = deque(o for o in book[price] if o.owner != owner)
+                if queue:
+                    book[price] = queue
+                else:
+                    del book[price]</code></pre>
+			<p>To build intuition for these dynamics, consider three kinds of traders: <code>market makers</code>, <code>noise traders</code> and <code>value traders</code>. Market makers quote both a bid and an ask around the fair value to capture the <code>spread</code>. Noise traders submit random orders. Value traders buy when the best ask is well below the fair value, and sell when the best bid is well above it.</p>
+			<pre><code class="language-python"># market makers: quote both sides around fair value, requote often
+for mm in ("mm1", "mm2"):
+    if rng.random() &lt; 0.5:
+        book.cancel_owner(mm)
+        half = rng.randint(2, 5)
+        book.submit("buy", fair - half, rng.randint(5, 20), mm)
+        book.submit("sell", fair + half, rng.randint(5, 20), mm)
+
+# noise traders: random side, sometimes market, sometimes limit
+for _ in range(rng.randint(1, 4)):
+    side = rng.choice(["buy", "sell"])
+    qty = rng.randint(1, 15)
+    if rng.random() &lt; 0.4:
+        book.submit(side, None, qty, "noise")  # market order
+    else:
+        offset = rng.randint(-8, 8)
+        book.submit(side, fair + offset, qty, "noise")
+
+# value trader: buys when the ask is cheap vs fair, sells when rich
+book.cancel_owner("value")  # drop leftovers: no self-trading
+ask, bid = book.best_ask(), book.best_bid()
+if ask is not None and ask &lt; fair - 3:
+    book.submit("buy", ask, rng.randint(5, 25), "value")
+if bid is not None and bid &gt; fair + 3:
+    book.submit("sell", bid, rng.randint(5, 25), "value")</code></pre>
+			<p>Here are three 30-second runs of this model, with seeds 42, 16 and 96. Sell orders (red) sit above the spread and buy orders (green) below it. Each bar shows the total quantity waiting at that price.</p>
+			<p>Seed 42:</p>
+			<pre class="book"><code>  order book   t= 29.8s   fair=99.93
+  <span class="ask">  100.06    7 ████████</span>
+  <span class="ask">  100.05   19 ███████████████████████</span>
+  <span class="ask">  100.04    3 ████</span>
+  <span class="ask">  100.03   18 ██████████████████████</span>
+  <span class="ask">  100.00   13 ████████████████</span>
+  <span class="ask">   99.99    9 ███████████</span>
+  <span class="ask">   99.98   25 ██████████████████████████████</span>
+  <span class="ask">   99.97   12 ██████████████</span>
+  spread 0.07   mid 99.94
+  <span class="bid">   99.90   18 ██████████████████████</span>
+  <span class="bid">   99.89   22 ██████████████████████████</span>
+  <span class="bid">   99.88   10 ████████████</span>
+  <span class="bid">   99.87   13 ████████████████</span>
+  <span class="bid">   99.86   21 █████████████████████████</span>
+  <span class="bid">   99.84   16 ███████████████████</span>
+  <span class="bid">   99.83    2 ██</span>
+  last trade price (oldest top, newest bottom):
+    t= 28.4s  99.89
+    t= 28.6s  99.91
+    t= 28.8s  99.95
+    t= 29.0s  99.97
+    t= 29.2s  99.89
+    t= 29.4s  99.90
+    t= 29.6s  99.97
+    t= 29.8s  99.97
+  change over window: +0.08
+  recent trades:
+    ▲ buy    2 @ 99.98
+    ▼ sell  12 @ 99.94
+    ▼ sell   1 @ 99.94
+    ▼ sell   5 @ 99.90
+    ▲ buy    2 @ 99.97
+    ▲ buy    2 @ 99.97
+done: 404 trades, 2038 shares, last price 99.97</code></pre>
+			<p>Seed 16:</p>
+			<pre class="book"><code>  order book   t= 29.8s   fair=100.05
+  <span class="ask">  100.20   21 ██████████████████████</span>
+  <span class="ask">  100.19   11 ███████████</span>
+  <span class="ask">  100.17   10 ██████████</span>
+  <span class="ask">  100.15   11 ███████████</span>
+  <span class="ask">  100.12    4 ████</span>
+  <span class="ask">  100.11   14 ██████████████</span>
+  <span class="ask">  100.10   11 ███████████</span>
+  <span class="ask">  100.08   15 ████████████████</span>
+  spread 0.04   mid 100.06
+  <span class="bid">  100.04   12 ████████████</span>
+  <span class="bid">  100.02   10 ██████████</span>
+  <span class="bid">  100.01   16 █████████████████</span>
+  <span class="bid">  100.00   29 ██████████████████████████████</span>
+  <span class="bid">   99.99   18 ███████████████████</span>
+  <span class="bid">   99.98   19 ████████████████████</span>
+  <span class="bid">   99.97    7 ███████</span>
+  <span class="bid">   99.94   14 ██████████████</span>
+  last trade price (oldest top, newest bottom):
+    t= 28.4s  100.08
+    t= 28.6s  100.07
+    t= 28.8s  100.07
+    t= 29.0s  100.07
+    t= 29.2s  100.07
+    t= 29.4s  100.10
+    t= 29.6s  100.02
+    t= 29.8s  100.04
+  change over window: -0.04
+  recent trades:
+    ▲ buy    4 @ 100.10
+    ▼ sell   5 @ 100.08
+    ▼ sell   2 @ 100.07
+    ▼ sell  10 @ 100.03
+    ▼ sell   1 @ 100.02
+    ▼ sell   3 @ 100.04
+done: 391 trades, 1846 shares, last price 100.04</code></pre>
+			<p>Seed 96:</p>
+			<pre class="book"><code>  order book   t= 29.8s   fair=99.96
+  <span class="ask">  100.19   11 ████████████████</span>
+  <span class="ask">  100.17   11 ████████████████</span>
+  <span class="ask">  100.15   16 ████████████████████████</span>
+  <span class="ask">  100.14    9 ██████████████</span>
+  <span class="ask">  100.13    1 ██</span>
+  <span class="ask">  100.11    4 ██████</span>
+  <span class="ask">   99.98    1 ██</span>
+  spread 0.02   mid 99.97
+  <span class="bid">   99.96   15 ██████████████████████</span>
+  <span class="bid">   99.94   20 ██████████████████████████████</span>
+  last trade price (oldest top, newest bottom):
+    t= 28.4s  100.05
+    t= 28.6s  100.03
+    t= 28.8s  100.05
+    t= 29.0s  100.02
+    t= 29.2s  100.04
+    t= 29.4s  100.00
+    t= 29.6s  100.01
+    t= 29.8s  99.96
+  change over window: -0.09
+  recent trades:
+    ▼ sell   2 @ 99.98
+    ▼ sell   3 @ 99.96
+    ▲ buy    6 @ 100.01
+    ▲ buy   14 @ 99.98
+    ▼ sell   8 @ 99.96
+    ▼ sell   2 @ 99.96
+done: 369 trades, 1883 shares, last price 99.96</code></pre>
+			<p>While the simulation looks reasonable at first glance, it fails to match reality. The fair value follows a slow random walk, but every trader observes its true value at every step: market makers and value traders act on it directly, and noise traders place their limit orders around it. So trade prices tend to stay close to it. If <code>fair</code> suddenly jumped from 100 to 120, the market makers would recenter their quotes around 120 within a few steps. In a real market, no participant observes the fair value; each one holds a noisy belief about it, and prices are how those beliefs get aggregated. So the stability we see here is partly built in by construction.</p>
+			<p>Let's give market makers and the value trader their own noisy view of the fair value, and add occasional jumps in the fair value together with an informed trader who sees them coming. Noise traders still quote around the true value.</p>
+			<pre><code class="language-python"># -- Occasionally schedule a "fair jump."
+if jump_at is None and rng.random() &lt; 0.004:
+    jump_at, jump_size = tick + 5, rng.choice([-40, -30, 30, 40])
+if jump_at is not None and tick == jump_at:
+    fair += jump_size
+    jump_at = None
+
+# market makers: quote both sides around fair value, requote often
+for mm in ("mm1", "mm2"):
+    if rng.random() &lt; 0.5:
+        book.cancel_owner(mm)
+        half = rng.randint(2, 5)
+        # quote around a personal estimate of fair value, not the true one
+        belief = fair + round(rng.gauss(0, 3))  # noisy belief
+        book.submit("buy", belief - half, rng.randint(5, 20), mm)
+        book.submit("sell", belief + half, rng.randint(5, 20), mm)
+
+# noise traders: unchanged, still quoting around the true fair value
+# ...
+
+# value trader: buys when the ask is cheap vs fair, sells when rich
+belief = fair + round(rng.gauss(0, 5))  # noisier belief
+book.cancel_owner("value")  # drop leftovers: no self-trading
+ask, bid = book.best_ask(), book.best_bid()
+if ask is not None and ask &lt; belief - 3:
+    book.submit("buy", ask, rng.randint(5, 25), "value")
+if bid is not None and bid &gt; belief + 3:
+    book.submit("sell", bid, rng.randint(5, 25), "value")
+
+# informed trader: sees the coming jump 5 ticks early
+if jump_at is not None:
+    side = "buy" if jump_size &gt; 0 else "sell"
+    book.submit(side, None, 10, "informed")</code></pre>
+			<p>Here is the outcome with seed 42 after 30 seconds:</p>
+			<pre class="book"><code>  order book   t= 29.8s   fair=100.18
+  <span class="ask">  100.38    9 ██████</span>
+  <span class="ask">  100.36   15 ██████████</span>
+  <span class="ask">  100.35   28 ███████████████████</span>
+  <span class="ask">  100.34   45 ██████████████████████████████</span>
+  <span class="ask">  100.33   14 █████████</span>
+  <span class="ask">  100.32    2 █</span>
+  <span class="ask">  100.29   13 █████████</span>
+  <span class="ask">  100.19    5 ███</span>
+  spread 0.02   mid 100.18
+  <span class="bid">  100.17    5 ███</span>
+  <span class="bid">  100.15   32 █████████████████████</span>
+  <span class="bid">  100.14   21 ██████████████</span>
+  <span class="bid">  100.13    2 █</span>
+  <span class="bid">  100.08    7 █████</span>
+  <span class="bid">  100.07    3 ██</span>
+  <span class="bid">  100.06    7 █████</span>
+  <span class="bid">   99.93    2 █</span>
+  last trade price (oldest top, newest bottom):
+    t= 28.4s  100.19
+    t= 28.6s  100.20
+    t= 28.8s  100.20
+    t= 29.0s  100.30
+    t= 29.2s  100.17
+    t= 29.4s  100.17
+    t= 29.6s  100.26
+    t= 29.8s  100.22
+  change over window: +0.03
+  recent trades:
+    ▲ buy    5 @ 100.32
+    ▼ sell  10 @ 100.22
+    ▼ sell   2 @ 100.17
+    ▼ sell   3 @ 100.17
+    ▲ buy    6 @ 100.26
+    ▼ sell   9 @ 100.22
+done: 465 trades, 2485 shares, last price 100.22</code></pre>
+			<p>The run ends quietly. The spread is only 0.02, and the mid price (100.18) matches the fair value. The informed trader has no visible role in this final snapshot, because the only jump came early on, at t=2.6s.</p>
+			<p>The last-trade-price series, however, hides something. At t=29.2s it records 100.17, but the full trade log shows that within that single time step buyers first pushed trades up to 100.32 and sellers then pushed them down to 100.17. Sampling frequency decides which world you see: a price series sampled every 0.2 seconds hides the movement that lives within the step.</p>
+			<p>This run produced 465 trades and 2485 shares, against 404 trades and 2038 shares for seed 42 when everyone knew the fair value. A single pair of runs is not a controlled comparison, because the noisy beliefs, the jumps and the informed trader all changed at once.</p>
+			<p>A cleaner comparison runs 20 seeds of 60 seconds each (<code>for seed in range(20)</code>) and changes only the beliefs, with no jumps and no informed trader. Hiding the true value from market makers and the value trader raised the trade rate from 13.2 to 15.3 trades per second, while the average pricing error |mid-fair| grew from 1.53 to 2.18 ticks. It is tempting to read the extra volume as better price discovery, but volume is part of the process and price is its result. Here the market traded more and the price still ended up less accurate: more trading alone does not show that more information is being revealed.</p>
+			<p>Finally, let's make the jumps much sharper. A jump can now be as large as 2.40. After a jump, market makers quote wider, and after a big one they also quote smaller sizes. A jump of 1.00 or more triggers a circuit breaker that halts trading for 5 seconds.</p>
+			<pre><code class="language-python"># fat-ish tail: mostly small jumps, occasionally a huge one
+if jump_at is None and rng.random() &lt; 0.004:
+    size = rng.choices([30, 60, 120, 240],
+                       weights=[60, 25, 10, 5])[0]
+    jump_at = tick + 5
+    jump_size = rng.choice([-1, 1]) * size
+if jump_at is not None and tick == jump_at:
+    fair += jump_size
+    fear = min(12, abs(jump_size) / 10)   # market makers get scared
+    if abs(jump_size) &gt;= 100:
+        halt_until = tick + 25            # circuit breaker: halt 5s
+    jump_at = None
+fear *= 0.98                              # fear decays slowly
+if tick &lt; halt_until:
+    continue                              # no orders during the halt
+                                          # (screen drawing omitted here)
+
+# inside the market-maker loop: quote wider and smaller when scared
+half = rng.randint(2, 5) + round(fear)
+belief = fair + round(rng.gauss(0, 3))
+qty = rng.randint(5, 20)
+if fear &gt; 6:
+    qty //= 3
+book.submit("buy", belief - half, qty, mm)
+book.submit("sell", belief + half, qty, mm)</code></pre>
+			<p>I picked seed 84 (<code>python3 ex4_jump.py 30 84</code>) because it has one large downward jump; other seeds look different. The informed trader starts selling one second before it, yet the price barely moves. At t=14.8s the fair value drops from 99.93 to 97.53 and trading halts.</p>
+			<p>Here is the first step after trading reopens:</p>
+			<pre class="book"><code>  order book   t= 19.8s   fair=97.51
+  <span class="ask">  100.05    6 ████████</span>
+  <span class="ask">  100.04    9 ███████████</span>
+  <span class="ask">  100.03   16 ████████████████████</span>
+  <span class="ask">  100.02   24 ██████████████████████████████</span>
+  <span class="ask">  100.01   18 ██████████████████████</span>
+  <span class="ask">   99.99   14 ██████████████████</span>
+  <span class="ask">   99.98   15 ███████████████████</span>
+  <span class="ask">   99.97   15 ███████████████████</span>
+  spread 2.54   mid 98.70
+  <span class="bid">   97.43    7 █████████</span>
+  last trade price (oldest top, newest bottom):
+    t= 13.4s  99.88
+    t= 13.6s  99.88
+    t= 13.8s  99.85
+    t= 14.0s  99.82
+    t= 14.2s  99.87
+    t= 14.4s  99.90
+    t= 14.6s  99.89
+    t= 19.8s  97.43
+  change over window: -2.45
+  recent trades:
+    ▼ sell   2 @ 99.90
+    ▼ sell   1 @ 99.90
+    ▼ sell   9 @ 99.89
+    ▼ sell   5 @ 99.89
+    ▼ sell   6 @ 99.82
+    ▲ buy   14 @ 97.43</code></pre>
+			<p>The halt did not move the book at all, because nobody can add or cancel orders while it lasts. The last three trades in the list all happened in this first step: sellers still hit old bids at 99.89 and 99.82, and then a buy printed at 97.43. The spread is 2.54. One step later, at t=20.0s, the mid price is 97.51 against a fair value of 97.52.</p>
+			<p>And at the end of the run:</p>
+			<pre class="book"><code>  order book   t= 29.8s   fair=97.45
+  <span class="ask">  100.05    6 ████████</span>
+  <span class="ask">  100.04    9 ███████████</span>
+  <span class="ask">  100.02   24 ██████████████████████████████</span>
+  <span class="ask">  100.01   18 ██████████████████████</span>
+  <span class="ask">   99.99   14 ██████████████████</span>
+  <span class="ask">   99.98   15 ███████████████████</span>
+  <span class="ask">   99.97   12 ███████████████</span>
+  <span class="ask">   97.52   10 ████████████</span>
+  spread 0.01   mid 97.52
+  <span class="bid">   97.51    7 █████████</span>
+  <span class="bid">   97.41    4 █████</span>
+  <span class="bid">   97.40   13 ████████████████</span>
+  <span class="bid">   97.39   13 ████████████████</span>
+  <span class="bid">   97.38    6 ████████</span>
+  <span class="bid">   97.37    3 ████</span>
+  <span class="bid">   97.36    9 ███████████</span>
+  last trade price (oldest top, newest bottom):
+    t= 28.4s  97.41
+    t= 28.6s  97.41
+    t= 28.8s  97.41
+    t= 29.0s  97.45
+    t= 29.2s  97.41
+    t= 29.4s  97.40
+    t= 29.6s  97.41
+    t= 29.8s  97.51
+  change over window: +0.10
+  recent trades:
+    ▼ sell   1 @ 97.41
+    ▼ sell   6 @ 97.41
+    ▼ sell   3 @ 97.40
+    ▼ sell   7 @ 97.41
+    ▼ sell   4 @ 97.41
+    ▲ buy   15 @ 97.51
+done: 369 trades, 1978 shares, last price 97.51</code></pre>
+			<p>The market has settled around the new value with a spread of 0.01, but the old sell orders between 99.97 and 100.05 are still sitting in the book. In this model noise orders never expire, so the book keeps a memory of the price before the crash.</p>
+			<p>So what helps one survive a wild market in this toy world? In this run, the orders that got hurt were old bids left behind at the pre-crash price: sellers hit them right after trading reopened. The market makers do cancel and requote, but only at their usual random pace (a 50% chance per step for each), and not at all during the halt. I have not tested whether reacting faster would help, so that is a question for a next experiment. (And there are still a lot to study.) A halt by itself only postpones the adjustment here; real exchanges usually collect orders in an auction before reopening, which this simulation does not model. The quick recovery should also not be taken too seriously: the traders in this model still get information from the true fair value, and noise traders see it exactly.</p>
+			<h2>Code</h2>
+			<p>Python 3, standard library only.</p>
+			<ul>
+				<li><a href="ex1_sim.py">ex1_sim.py</a>: the matching engine and the three kinds of traders. <code>python3 ex1_sim.py 30 42</code></li>
+				<li><a href="ex2_unknown_fair.py">ex2_unknown_fair.py</a>: noisy beliefs, jumps and an informed trader. <code>python3 ex2_unknown_fair.py 30 42</code></li>
+				<li><a href="ex3_many_seed.py">ex3_many_seed.py</a>: the 20-seed comparison (needs ex2_unknown_fair.py in the same folder). <code>python3 ex3_many_seed.py</code></li>
+				<li><a href="ex4_jump.py">ex4_jump.py</a>: sharp jumps and the circuit breaker. <code>python3 ex4_jump.py 30 84</code></li>
+			</ul>
+			</div>
+		</main>
+
+		<footer>
+			<div class="wrap">
+				<p>&copy; 2026 Chia-chun Liang</p>
+			</div>
+		</footer>
+
+	</body>
+</html>
