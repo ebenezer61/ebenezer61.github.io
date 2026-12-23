@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Two questions that reminds me of the definition of probability &middot; Anna Liang</title>
+		<title>Two questions that remind me of the definition of probability &middot; Anna Liang</title>
 		<meta name="description" content="Two probability puzzles from Threads, and how the definition of probability solves both." />
 		<meta name="author" content="Anna Liang" />
 		<link rel="stylesheet" href="../../style.css" />
@@ -17,7 +17,7 @@
 		<header class="hero">
 			<div class="wrap">
                                 <p><a href="../../">Home</a> / <a href="../">Blog</a></p>
-				<h1>Two questions that reminds me of the definition of probability</h1>
+				<h1>Two questions that remind me of the definition of probability</h1>
 				<p class="subtitle">
                                         Really simple but I want to share.
 				</p>
@@ -28,12 +28,35 @@
 		<main>
 
                 <div class="wrap math-post-body">
-			<p>Currently I just came across two unrelated posts on Threads that both trap human intuition in the exact same way:</p>
+			<p>I recently came across two unrelated posts on Threads that both trap human intuition in the exact same way:</p>
 			<p>1. A counting problem: Between 0 and 10,000,000, are there more numbers that contain the digit 7, or more numbers that don’t?</p>
 			<p>2. An algorithm problem: Suppose you have a fair function that gives you a 1/7 probability. How do you use it to build a function that fairly returns a 1/5 probability?</p>
-			<p>The first solution is like make each digit in a number a position for digit 0 to 9 (except for the first place because it would be 1 or 0 according to the question). The second problem is surprisingly easy that you just re-run the program when you get 6 or 7 (if the previous function only return {1, 2, 3, 4, 5, 6, 7}).</p>
+			<p>For the first one, treat each digit as a position that can take a value from 0 to 9 (except for the first place, which can only be 0 or 1 according to the question). The second problem is surprisingly easy that you just re-run the program when you get 6 or 7 (if the previous function only return {1, 2, 3, 4, 5, 6, 7}).</p>
 
-			<p>They are both related to probability, easy to find it. But what I want to share is to get the solution more naturally (or to establish 'the sense of probability') by thinking these method from a mathematical definition of probability.</p>
+			<p>Both are clearly about probability. But what I want to share is to get the solution more naturally (or to establish 'the sense of probability') by thinking about these methods from a mathematical definition of probability.</p>
+
+			<h2>Start from the event space</h2>
+			<p>Let $\Omega$ be the set of all possible outcomes, and let an event $A$ be a subset of it. When every outcome is equally likely,</p>
+			$$P(A) = \frac{|A|}{|\Omega|}.$$
+			<p>So before asking for the answer, we only need to ask what is inside $\Omega$ and which part of it we care about.</p>
+
+			<h2>Puzzle 1: which part of the space?</h2>
+			<p>Here $\Omega = \{0, 1, \dots, 10^7\}$ and $A$ is the set of numbers without the digit 7. Write every number below $10^7$ with seven digits, padding with zeros. Each position then has 9 allowed digits, which gives $9^7$ numbers, and $10^7$ itself has no 7 either. Therefore</p>
+			$$P(A) \approx \frac{9^7}{10^7} = \frac{81 \times 81 \times 81 \times 9}{10^7} \approx 0.8 \times 0.8 \times 0.8 \times 0.9 < 0.5.$$
+			<p>So a number is more likely to contain a 7 than not.</p>
+
+			<h2>Puzzle 2: make the space smaller</h2>
+			<p>The function gives us $\Omega = \{1, 2, 3, 4, 5, 6, 7\}$, each with the same chance. What we want is a space with only five outcomes. So we take 6 and 7 out of the space:</p>
+			$$\Omega' = \Omega \setminus \{6, 7\} = \{1, 2, 3, 4, 5\}.$$
+			<p>Removing outcomes does not favor any of the remaining ones: they were equally likely before, and they still are. Since the probabilities in $\Omega'$ must add up to 1, each of them is $1/5$. Re-running the function when we get 6 or 7 is simply how we stay inside $\Omega'$.</p>
+
+			<h2>Murmurs</h2>
+			<p>The more I study mathematics, the more I adore its definitions and the properties and theorems derived from them. As an amateur, I used to think that anyone could make up definitions of their own. But eventually one finds out how deep the established definitions and theoretical frameworks are. Some questions can be solved with the definitions alone. Together they raise a world as magnificent as a medieval cathedral, yet its grandeur is hidden in plain sight, and only the lucky ones get to see it.</p>
+
+			<h2>Reference</h2>
+			<ul>
+				<li><a href="https://en.wikipedia.org/wiki/Probability_space">Probability space &mdash; Wikipedia</a></li>
+			</ul>
                 </div>
 		</main>
 
