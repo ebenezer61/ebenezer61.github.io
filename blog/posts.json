@@ -48,5 +48,14 @@
       "Probability",
       "Math"
     ]
+  },
+  {
+    "slug": "xst-2026",
+    "title": "Happy holiday",
+    "date": "2026-12-24",
+    "summary": "Murmurs in such a holiday.",
+    "tags": [
+      "Meta"
+    ]
   }
 ]
