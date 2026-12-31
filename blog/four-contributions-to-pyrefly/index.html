@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="color-scheme" content="light dark" />
+		<link rel="icon" href="data:," />
+		<title>Four merged PRs to Pyrefly &middot; Anna Liang</title>
+		<meta name="description" content="Would like to explain these four issues in my own words" />
+		<meta name="author" content="Anna Liang" />
+		<style>
+			:root{
+				--bg:#fbfaf7; --ink:#1d1b16; --muted:#6b665c; --line:#e3ded2;
+				--accent:#8a5a12; --code-bg:#f1ede2; --card:#ffffff;
+				--diff-del-bg:#f7e3dc; --diff-add-bg:#e2ecd9;
+				--serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+				--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+				--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+			}
+			@media (prefers-color-scheme:dark){
+				:root{--bg:#161512;--ink:#ece7db;--muted:#a49c8c;--line:#33302a;--accent:#e0aa4e;--code-bg:#23211c;--card:#1d1b17;--diff-del-bg:#3d2620;--diff-add-bg:#26331f;}
+			}
+			*{box-sizing:border-box}
+			body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.75;
+				padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+			.wrap{max-width:44rem;margin:0 auto;padding:0 1.25rem}
+			a{color:var(--accent);text-underline-offset:3px}
+			.hero{border-bottom:1px solid var(--line);padding:2.2rem 0 1.6rem}
+			.hero .crumb{font-family:var(--sans);font-size:.9rem;color:var(--muted);margin:0 0 1.4rem}
+			.hero .crumb a{color:var(--muted);text-decoration:none;padding:.35rem 0;display:inline-block}
+			.hero h1{font-size:clamp(2rem,6vw,2.9rem);line-height:1.15;margin:0 0 .6rem;font-weight:700;letter-spacing:-.01em}
+			.hero .subtitle{color:var(--muted);font-style:italic;margin:0 0 .8rem}
+			.hero .role{font-family:var(--sans);font-size:.9rem;color:var(--muted);margin:0}
+			main{padding:2rem 0 1rem}
+			p{margin:0 0 1.15rem}
+			hr{border:0;border-top:1px solid var(--line);margin:2.4rem 0}
+			h2{font-size:1.45rem;line-height:1.35;margin:0 0 1rem}
+			h2 .no{color:var(--accent)}
+			h3{font-size:1.12rem;line-height:1.4;margin:1.8rem 0 .7rem}
+			h3 .no{color:var(--accent)}
+			code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);padding:.12em .35em;border-radius:4px;overflow-wrap:anywhere}
+			pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem;margin:0 0 1.3rem}
+			pre code{background:none;padding:0;font-size:.85rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+			.diff-caption{font-family:var(--sans);font-size:.85rem;color:var(--muted);margin:0 0 .4rem}
+			pre.diff{padding:.7rem 0}
+			pre.diff .dl{display:block;padding:.05rem 1.1rem}
+			pre.diff .del{background:var(--diff-del-bg)}
+			pre.diff .add{background:var(--diff-add-bg)}
+			.meta{font-family:var(--sans);font-size:.92rem;background:var(--card);border:1px solid var(--line);
+				border-radius:8px;padding:.8rem 1rem;margin:0 0 1.4rem;line-height:1.6}
+			.meta a{display:inline-block;padding:.2rem 0}
+			.lesson{border-left:3px solid var(--accent);padding:.15rem 0 .15rem 1rem;margin:1.4rem 0;font-style:italic}
+			.lesson strong{font-style:normal}
+			.toc{font-family:var(--sans);font-size:.95rem;line-height:1.9;padding:0;list-style:none;margin:0 0 .5rem}
+			.toc a{text-decoration:none}
+			footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem;color:var(--muted);
+				font-family:var(--sans);font-size:.9rem;margin-top:1rem}
+			@media (max-width:560px){body{font-size:17px} .hero{padding-top:1.6rem}}
+		</style>
+	</head>
+	<body>
+
+		<header class="hero">
+			<div class="wrap">
+				<p class="crumb"><a href="../../">Home</a> / <a href="../">Blog</a></p>
+				<h1>Four merged PRs to Pyrefly</h1>
+				<p class="subtitle">Would like to explain these four issues in my own words.</p>
+				<p class="role">2026-12-31</p>
+			</div>
+		</header>
+
+		<main>
+			<div class="wrap math-post-body">
+				<p>Thanks to the benefits of the AI age, I still managed to make some contributions this year. I think I also have to thank God for letting me be willing to spend my time at PyConTW and make some friends there. After that, I began to think about how I could make contributions (as well as making some benefits on my resume XD). And it is that kind of thinking that led me to know a little more about how those senior engineers think. In addition, failure in submission also became my motivation to learn, especially how to make an efficient technical or academic conversation.</p>
+				<p>So, at the end of this year, let&rsquo;s recap 4 PRs I made and merged in Pyrefly.</p>
+
+				<ul class="toc">
+					<li><a href="#preface">0. Preface</a></li>
+					<li><a href="#issue-1482">1. Issue #1482: a config-file version of <code>--only</code></a></li>
+					<li><a href="#issue-2586">2. Issue #2586: widening a synthesized <code>__init__</code> parameter</a></li>
+					<li><a href="#issue-5242">3. Issue #5242: RootModel ignoring model-level strict</a></li>
+					<li><a href="#issue-6071">4. Issue #6071: enum literal unions widened to the enum class</a></li>
+					<li><a href="#takeaways">5. Takeaways</a></li>
+				</ul>
+
+				<hr>
+				<h2 id="preface"><span class="no">0.</span> Preface</h2>
+				<p>Before I start, I want to briefly capture how I scanned for my first PR. As a newbie, Pyrefly is really friendly to newcomers. If you are a beginner like me, you can click the drop-down menu of <code>label</code>, and you&rsquo;ll find there is one named <code>good-first-issue</code> and one named <code>good-second-issue</code>. I feel a lot of warmth about that, since I know the labels are designed by the maintainer of each repo. And because I prefer not to compete in a crowded space, one of my habits is to look up from the earliest issue. Moreover, another benefit of participating in Pyrefly is its well-established AI Policy. (I even introduced that policy to my math lecturer.) Having a low-cost tutor is one positive use of AI, but many people really do not practise it that way. So in these turbulent times for software development, it is really warm for me to get into a friendly training ground and have a skilled personal coach.</p>
+				<p>Another interesting point I would like to mention is that the codebase of Pyrefly also consists of Rust. So as someone with zero experience of Rust, it is also a good experience for me to get more familiar with Rust.</p>
+
+				<hr>
+				<h2 id="issue-1482"><span class="no">1.</span> Issue #1482: Ability to disable and suppress all errors but those explicitly enabled</h2>
+				<p class="meta">Issue: <a href="https://github.com/facebook/pyrefly/issues/1482">#1482</a> &middot; PR: <a href="https://github.com/meta/pyrefly/pull/5553">#5553</a> (merged)</p>
+				<p>According to the early session history in Claude, I may have chosen #1482 first but later changed to #2586 because of the suggestion of my mentor. So this one I came back to afterwards.</p>
+				<p>The CLI already had <code>--only</code>: only show the error kinds you name. But there was no way to say the same thing in the config file, so you had to type it on every command. The fix adds the counterpart to <code>pyrefly.toml</code>:</p>
+				<pre><code>only = ["bad-assignment"]</code></pre>
+				<p>Before writing code, I agreed on six points with the maintainer in the issue:</p>
+				<ul>
+					<li>Filter at the output stage, the same way the CLI does.</li>
+					<li>Use a kebab-case array key: <code>only = ["bad-assignment"]</code>.</li>
+					<li>Let the CLI value replace the config value entirely, rather than merging them.</li>
+					<li>Keep it project-level only; a sub-config cannot override it (it is ignored, with a warning).</li>
+					<li>Add tests confirming that <code>--suppress-errors</code> and <code>--update-baseline</code> also follow the filter.</li>
+					<li>Update <code>schemas/pyrefly.json</code> and <code>configuration.mdx</code>.</li>
+				</ul>
+				<p>The nearest template in the codebase was <code>min-severity</code>, which already travels from CLI argument to config file to a merge step where the CLI wins, so I followed that path.</p>
+				<p>The interesting decision was one I added myself, outside the six points. What should <code>only = []</code> mean? I ran the experiment:</p>
+				<pre><code># pyrefly.toml
+only = []
+
+# test.py
+x: str = 1
+
+$ pyrefly check
+INFO 0 errors   # exit code 0, before the validation was added
+
+# same test.py, but with an empty pyrefly.toml
+$ pyrefly check
+# 1 error: bad-assignment   (exit code 1)</code></pre>
+				<p>The reason is simple once you read the code: the filter is a set, and an empty set contains nothing, so every error is filtered out. The check silently passes, forever, with no warning.</p>
+				<p>So I made config loading reject <code>only = []</code> as a configuration error. Because this went beyond what we had agreed, I said so openly in the PR summary and listed it as an open question, so the maintainer could ask me to treat it as &ldquo;unset&rdquo; instead. The PR was approved without requesting a change.</p>
+				<p class="diff-caption">Simplified diff (schematic, not verbatim upstream code):</p>
+				<pre class="diff"><code><span class="dl del">- struct ConfigFile { /* no `only` field at all */ }</span><span class="dl del">- // and once added naively: only = [] -&gt; empty filter set -&gt; INFO 0 errors</span><span class="dl add">+ struct ConfigFile { only: Option&lt;Vec&lt;ErrorKind&gt;&gt;, /* ... */ }</span><span class="dl add">+ let only = cli.only.or(config.only); // CLI replaces config, no merging</span><span class="dl add">+ if only == Some(vec![]) { bail!("`only` must not be empty") } // reject at load</span></code></pre>
+				<p class="lesson"><strong>Lesson:</strong> an empty config that makes everything pass is worse than an error. A tool that fails loudly can be fixed; a tool that silently says &ldquo;0 errors&rdquo; teaches you to trust a check that never ran.</p>
+
+				<hr>
+				<h2 id="issue-2586"><span class="no">2.</span> Issue #2586: Widen the synthesized <code>__init__</code> parameter for fields with a custom pydantic schema</h2>
+				<p class="meta">Issue: <a href="https://github.com/facebook/pyrefly/issues/2586">#2586</a> &middot; PR: <a href="https://github.com/meta/pyrefly/pull/5432">#5432</a> &middot; first attempt: <a href="https://github.com/facebook/pyrefly/pull/3798">#3798</a> (closed)</p>
+				<pre><code>from typing import Annotated
+
+import numpy as np
+from pydantic import BaseModel, ConfigDict
+
+# DTypeAdapter provides a custom schema through
+# __get_pydantic_core_schema__ (a plain validator)
+
+class Model(BaseModel):
+    model_config = ConfigDict(strict=True)
+    dtype: Annotated[np.dtype, DTypeAdapter()]
+
+Model(dtype="&gt;i4")
+# before the fix: bad-argument-type
+#   (synthesized __init__ parameter was dtype[Any])
+# after the fix: accepted -- the plain validator
+#   accepts arbitrary input, and "&gt;i4" is valid at runtime</code></pre>
+				<p>In a strict pydantic model, a field like <code>dtype: Annotated[np.dtype, DTypeAdapter()]</code> got a synthesized <code>__init__</code> parameter of type <code>dtype[Any]</code>, so passing <code>"&gt;i4"</code> was reported as <code>bad-argument-type</code>. But <code>DTypeAdapter</code> provides a custom schema through <code>__get_pydantic_core_schema__</code>, a plain validator that accepts arbitrary input and converts it. At runtime <code>"&gt;i4"</code> is perfectly legal. Pyrefly cannot know what a custom schema hook will accept, so checking the constructor argument against the declared field type produces a false positive. (This only showed up in strict mode; in lax mode the parameter was already <code>Any</code>.)</p>
+				<p>My first attempt, PR #3798, set the field&rsquo;s <code>converter_param</code> to <code>Any</code>, which indirectly widened the <code>__init__</code> parameter. The reviewer, rchen152, closed it. The direction was accepted &mdash; widen the init parameter &mdash; but the implementation was rejected, because <code>converter_param</code> also governs attribute assignment checking. With my change, <code>m.dtype = "anything"</code> would have become legal too. I had widened more than the boundary that was actually wrong.</p>
+				<p>The final version adds a new init-only boolean flag, <code>pydantic_has_custom_schema</code>, on <code>DataclassFieldKeywords</code>. Only the synthesized <code>__init__</code> parameter is widened; attribute assignment is still checked as before. Detection looks at which class defines the hook: a hook defined outside pydantic counts; inside pydantic, only <code>BeforeValidator</code>, <code>PlainValidator</code>, and <code>WrapValidator</code> count, because those receive the raw input. <code>AfterValidator</code> and things like <code>UuidVersion</code> run on already-validated values, so their input type is still the declared type and should not be widened. There were also two extra holes to plug: in the <code>AssignedInBody</code> path, flags were being dropped for fields with a default value or with <code>= Field(...)</code>, so the widening silently did not apply there.</p>
+				<p class="diff-caption">Simplified diff (schematic, not verbatim upstream code):</p>
+				<pre class="diff"><code><span class="dl del">- converter_param = Any // first attempt: also governs assignment,</span><span class="dl del">-                       // so m.dtype = "anything" would slip through</span><span class="dl add">+ pydantic_has_custom_schema: bool // new init-only flag on DataclassFieldKeywords</span><span class="dl add">+ if flag { init_param = Any }     // widen only the synthesized __init__ parameter</span><span class="dl">  // converter_param untouched: attribute assignment is still checked</span></code></pre>
+				<p class="lesson"><strong>Lesson:</strong> widen exactly the boundary that is wrong, no wider. A closed PR is not a failed conversation &mdash; &ldquo;direction accepted, implementation rejected&rdquo; is actually a very precise piece of information, if you read it that way.</p>
+
+				<hr>
+				<h2 id="issue-5242"><span class="no">3.</span> Issue #5242: Respect model-level strict config in synthesized RootModel <code>__init__</code></h2>
+				<p class="meta">Issue: <a href="https://github.com/pyrefly-org/pyrefly/issues/5242">#5242</a> &middot; PR: <a href="https://github.com/pyrefly-org/pyrefly/pull/5649">#5649</a> (merged 2026-11-28)</p>
+				<pre><code>from pydantic import ConfigDict, RootModel
+
+class Text(RootModel[str]):
+    model_config = ConfigDict(strict=True)
+
+Text(b"hello")  # pydantic raises; pyrefly said nothing</code></pre>
+				<p>Pyrefly synthesized <code>__init__(self, root: Any)</code> for this class, so <code>Text(b"hello")</code> produced zero errors, while pydantic at runtime raises a <code>ValidationError</code> because strict mode does not decode bytes into a string.</p>
+				<p>To understand the root cause, first understand why <code>Any</code> was there at all. In lax mode pydantic converts input &mdash; a <code>str</code> field happily accepts <code>b"hello"</code> &mdash; so typing <code>root</code> as <code>str</code> would false-positive on legal code. Widening to <code>Any</code> is deliberate: prefer missing an error to reporting a wrong one. The bug was in deciding <em>whether</em> the model is strict. The <code>has_strict</code> flag only looked at strict metadata in the base-class expression, like <code>RootModel[StrictInt]</code>. It never looked at <code>model_config</code> or the class keyword &mdash; even though model-level strict had already been computed and was sitting in <code>dataclass.kws.strict</code>. The first version of the fix was one line at the call site:</p>
+				<pre><code>has_strict || dataclass.kws.strict</code></pre>
+				<p>Then came two review rounds, and both taught me that &ldquo;strict&rdquo; is not one switch. First: <code>Field(strict=...)</code> on the root field must override the model config &mdash; including <code>Field(strict=False)</code> inside a strict model, which means field and model combine by fallback, not by <code>||</code>. (Type-level strict like <code>StrictStr</code> still wins over everything.) Second: follow pydantic&rsquo;s semantics, where <code>Field(strict=True)</code> on a container like <code>list[int]</code> is shallow &mdash; the container itself is strict, but the elements are still converted. Pyrefly&rsquo;s strictness is a flat flag and cannot express &ldquo;strict outside, lax inside&rdquo;, so for that case only leaf types keep their concrete type and containers fall back to <code>Any</code>. Again: rather miss an error than invent one.</p>
+				<p class="diff-caption">Simplified diff (schematic, not verbatim upstream code):</p>
+				<pre class="diff"><code><span class="dl del">- let has_strict = strict_in_base_metadata; // e.g. RootModel[StrictInt] only</span><span class="dl del">- // model_config = ConfigDict(strict=True) never consulted -&gt; root: Any</span><span class="dl add">+ let has_strict = has_strict || dataclass.kws.strict;</span><span class="dl add">+ // refined in review: Field(strict=...) overrides the model by fallback,</span><span class="dl add">+ // not by ||, so Field(strict=False) can relax a strict model;</span><span class="dl add">+ // Field(strict=True) on list[int] is shallow (elements still convert),</span><span class="dl add">+ // and a flat flag cannot say so -&gt; containers fall back to Any, leaves keep their type</span></code></pre>
+				<p class="lesson"><strong>Lesson:</strong> the widening to <code>Any</code> was never the bug; the bug was which strict signal the code consulted. And before arguing about semantics in review, run the runtime and see what pydantic actually does &mdash; several of my guesses about strictness were simply wrong until I measured them.</p>
+				<p>One more thing from this PR: while I was working on it, Claude reminded me of a neighboring case I had not thought about &mdash; mixed strictness. <code>Field(strict=True)</code> on a <code>list[int]</code> field in a <code>BaseModel</code> is strict only about the outer list, so <code>["1"]</code> should still coerce to <code>[1]</code>; and <code>RootModel[list[StrictInt]]</code> is the mirror image, strict about the elements but lax about the container, so a tuple should be accepted. Both were false positives that already existed before my change. Instead of expanding the PR, I opened a follow-up, <a href="https://github.com/pyrefly-org/pyrefly/issues/5762">#5762</a>, on 2026-11-25. The maintainer, stroxler, commented that it may be hard, because Pyrefly models pydantic strictness as a flat flag on class fields rather than at the type level; one option is to not enforce mixed-strictness cases at all, preferring to miss an error than to report a false positive. And then&hellip; I just left it open and did not work on it XDD. It is still open, unclaimed, waiting for later &mdash; maybe for me, maybe for someone else.</p>
+				<p class="lesson"><strong>Lesson:</strong> noticing a neighboring bug is not a reason to enlarge the current PR; file it separately.</p>
+
+				<hr>
+				<h2 id="issue-6071"><span class="no">4.</span> Issue #6071: Fix enum literal unions being widened to the enum class</h2>
+				<p class="meta">Issue: <a href="https://github.com/pyrefly-org/pyrefly/issues/6071">#6071</a> &middot; PR: <a href="https://github.com/pyrefly-org/pyrefly/pull/6101">#6101</a> (merged 2026-12-29)</p>
+				<pre><code>def f(value: E):
+    if value is E.ZERO:
+        norm = not_zero()   # Literal[E.ONE, E.TWO]
+    else:
+        norm = value        # narrowed: Literal[E.ONE, E.TWO]
+    reveal_type(norm)       # before the fix: E  (!)
+    takes_non_zero(norm)    # false bad-argument-type</code></pre>
+				<p>Both branches agree that <code>norm</code> is <code>Literal[E.ONE, E.TWO]</code>, yet after the if/else merge pyrefly widened it to the whole enum <code>E</code> &mdash; which includes <code>ZERO</code>, the very case the code had excluded &mdash; and then complained about passing it to a function that takes non-zero values.</p>
+				<p>I narrowed this down with black-box experiments before reading the code: change one thing at a time. Merging an annotation-sourced literal with a narrowing-sourced literal broke; annotation with annotation, or narrowing with narrowing, was fine. And with a five-member enum, the merged type was printed with duplicates: <code>Literal[E5.ONE, E5.ONE, E5.TWO, E5.TWO]</code>. So the same member was present twice, in two different internal forms.</p>
+				<p>Reading the code confirmed it. A literal carries a style: <code>Explicit</code> if the user wrote <code>Literal[...]</code>, <code>Implicit</code> if it was derived, for example by narrowing <code>value is not E.ZERO</code> down to the remaining members. When the two branches merge, the union contains <code>ONE(Implicit), ONE(Explicit), TWO(Implicit), TWO(Explicit)</code>. The dedup step compares value <em>and</em> style, so nothing is removed. Then <code>collapse_literals</code> counts items &mdash; 4 &mdash; sees that 4 &ge; 3 members, and collapses the union into <code>E</code>. The collapse itself is a correct simplification (<code>Literal[E.ZERO, E.ONE, E.TWO]</code> really is <code>E</code>); it just relied on a &ldquo;no duplicates&rdquo; precondition that the step before it had not actually guaranteed.</p>
+				<p>The fix is small: after sorting, dedup literals by value alone, keeping the <code>Explicit</code> style when both are present. <code>collapse_literals</code> did not change at all.</p>
+				<p class="diff-caption">Simplified diff (schematic, not verbatim upstream code):</p>
+				<pre class="diff"><code><span class="dl del">- dedup by (value, style) // ONE(Implicit), ONE(Explicit), TWO(Implicit),</span><span class="dl del">-                         // TWO(Explicit) all survive -&gt; 4 items</span><span class="dl del">- collapse_literals: 4 items &gt;= 3 members -&gt; widen to E</span><span class="dl add">+ dedup by member value alone, keeping Explicit when both are present</span><span class="dl add">+ distinct count 2 &lt; 3 members -&gt; no collapse: Literal[E.ONE, E.TWO]</span><span class="dl">  // collapse_literals itself unchanged</span></code></pre>
+				<p class="lesson"><strong>Lesson:</strong> the symptom was in the collapse, but the source was the dedup one step upstream. Counting items is not counting distinct members &mdash; and when a later step relies on an invariant, it is worth checking who was supposed to establish it.</p>
+
+
+				<hr>
+				<h2 id="takeaways"><span class="no">5.</span> Takeaways</h2>
+
+				<h3><span class="no">5.1</span> #1482</h3>
+				<pre><code>let only = cli.only.or(config.only); // CLI replaces config
+if only == Some(vec![]) {
+    bail!("`only` must not be empty")
+}
+// empty filter set: contains nothing -&gt; filters out everything</code></pre>
+
+				<h3><span class="no">5.2</span> #2586</h3>
+				<pre><code>let init_param = if pydantic_has_custom_schema {
+    Any
+} else {
+    declared
+};
+// converter_param unchanged: widen one boundary only
+
+let kws = DataclassFieldKeywords {
+    strict,
+    pydantic_has_custom_schema,
+    // ... every remaining field, named explicitly
+};
+// omit one -&gt; compile error: missing field
+//   -&gt; the compiler lists every construction site to update</code></pre>
+
+				<h3><span class="no">5.3</span> #5242</h3>
+				<pre><code>let strict = field.strict
+    .or(class_keyword)
+    .or(model_config)
+    .or(inherited)
+    .unwrap_or(false);
+// fallback, not ||: Field(strict=False) can relax a strict model
+
+let root_param = match (strict, is_leaf) {
+    (true, true) =&gt; declared,
+    _ =&gt; Any, // lax, or shallow-strict container: elements still convert
+};</code></pre>
+
+				<h3><span class="no">5.4</span> #6071</h3>
+				<pre><code>literals.sort_by_key(|lit| (lit.member, lit.style.rank()));
+//                              Explicit = 0, Implicit = 1
+literals.dedup_by(|a, b| a.member == b.member);
+// dedup_by compares neighbours only:
+// sort first, or non-adjacent duplicates survive
+
+if distinct_members(&amp;literals).len() == enum_members.len() {
+    collapse_to_enum()
+}
+// count distinct members, not items</code></pre>
+				<h2>Closing</h2>
+				<p>Frankly, these prs were mostly small. But what I experienced not only a sense of accomplishment but also a little more confidence with software developement. In addition to these personal feeling, how to make a technical conversation with those skillful ones is also a wonderful feedback to me. Review is not an exam you pass or fail; it is how a maintainer shows you where the real boundary of your fix is. For example, sometimes the direction is right and only the implementation is too wide, sometimes &ldquo;strict&rdquo; turns out to be three different switches wearing one name. This point of view also helps me in my path of reseach. (In my opinion, academic may be like the similar place but focus on more abstract and foundational matters, while idea exchanges also matters.) Making contributions to open-source project also push me read code more carefully. With the help of AI, some technical problems let me learn a lot (And hoping to hone my taste for elegant engineering)</p>
+				<p>Thank everything and everyone kind and help me. Still hope to be better and kind to others like those lovely people I met. Let&rsquo;s see what next year brings.</p>
+
+			</div>
+		</main>
+
+		<footer>
+			<div class="wrap">
+				<p>&copy; 2026 Chia-chun Liang</p>
+			</div>
+		</footer>
+
+	</body>
+</html>
+

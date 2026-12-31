@@ -57,5 +57,29 @@
     "tags": [
       "Meta"
     ]
+  },
+  {
+    "slug": "four-contributions-to-pyrefly"
+    "title": "Four merged prs to Pyrefly"
+    "date": "2026-12-31",
+    "summary": "Would like to explain these four issues in my own words",
+    "tags": [
+      "Open-source",
+      "Pyrefly",
+      "Rust",
+      "AI-guided learning"
+    ]
+  },
+  {
+    "slug": "show-dont-tell"
+    "title": "Show, Don’t Tell"
+    "date": "2026-12-31",
+    "summary": "Take a note on how to display the data",
+    "tags": [
+      "UX/UI",
+      "dashboard",
+      "visualization",
+      "AI-guided learning"
+    ]
   }
 ]

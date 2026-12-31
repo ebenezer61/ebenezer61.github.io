@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Show, Don't Tell</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fdfdfc;
+        --ink: #1a1a18;
+        --muted: #5c5c57;
+        --faint: #8a8a83;
+        --rule: #d9d9d2;
+        --accent: #a63a2e;
+        --accent-soft: #f6ecea;
+        --aside-bg: #f4f4f1;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161614;
+          --ink: #e8e6e0;
+          --muted: #a9a79f;
+          --faint: #7d7b74;
+          --rule: #33322e;
+          --accent: #e08a7c;
+          --accent-soft: #2b211e;
+          --aside-bg: #1f1f1d;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-size: 1.1875rem;
+        line-height: 1.68;
+        font-optical-sizing: auto;
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: clamp(2.5rem, 8vw, 5rem) clamp(1.25rem, 5vw, 2rem) 5rem;
+      }
+      h1 {
+        font-size: clamp(2.4rem, 7vw, 3.6rem);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.015em;
+        margin: 0 0 0.6rem;
+      }
+      .subtitle {
+        font-family: "IBM Plex Sans", -apple-system, sans-serif;
+        font-size: 0.95rem;
+        line-height: 1.55;
+        color: var(--muted);
+        margin: 0 0 2.75rem;
+        padding-bottom: 1.75rem;
+        border-bottom: 1px solid var(--rule);
+      }
+      p { margin: 0 0 1.35em; }
+      h2 {
+        font-size: 1.55rem;
+        font-weight: 600;
+        line-height: 1.25;
+        margin: 2.6em 0 0.8em;
+        letter-spacing: -0.01em;
+      }
+      a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+      a:hover { color: var(--accent); }
+      cite { font-style: italic; }
+
+      /* Marginal stream labels */
+      .stream { position: relative; }
+      .stream-label {
+        font-family: "IBM Plex Sans", -apple-system, sans-serif;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 2.2em 0 0.7em;
+      }
+      @media (min-width: 72rem) {
+        .stream-label {
+          position: absolute;
+          left: -11.5rem;
+          top: 0.35em;
+          width: 9.5rem;
+          margin: 0;
+          text-align: right;
+          line-height: 1.5;
+        }
+        .stream { margin-top: 2.2em; }
+        .stream > p:first-of-type { margin-top: 0; }
+      }
+
+      blockquote.principle {
+        margin: 1.8em 0;
+        padding: 0.2em 0 0.2em 1.2em;
+        border-left: 2px solid var(--accent);
+        font-size: 1.28rem;
+        line-height: 1.45;
+        font-weight: 500;
+      }
+      blockquote.principle p { margin: 0; }
+      blockquote.principle .gloss {
+        display: block;
+        margin-top: 0.45em;
+        font-size: 1.02rem;
+        font-weight: 400;
+        color: var(--muted);
+      }
+
+      /* The data-ink ratio, set as in the book */
+      figure.formula {
+        margin: 2em 0;
+        padding: 1.6rem 1.4rem 1.5rem;
+        background: var(--aside-bg);
+        border-radius: 4px;
+        overflow-x: auto;
+      }
+      .formula-lines {
+        min-width: 17rem;
+        font-size: 1.08rem;
+        line-height: 1.55;
+      }
+      .formula-line {
+        display: grid;
+        grid-template-columns: 7.6em auto 1fr;
+        column-gap: 0.7em;
+        align-items: center;
+        margin: 0.55em 0;
+      }
+      .formula-line > :last-child { justify-self: start; }
+      .formula-line .lhs { white-space: nowrap; }
+      .formula-line .eq { color: var(--muted); }
+      .fraction {
+        display: inline-flex;
+        flex-direction: column;
+        text-align: center;
+        vertical-align: middle;
+        line-height: 1.35;
+      }
+      .fraction .num {
+        padding: 0 0.6em 0.18em;
+        border-bottom: 1px solid currentColor;
+      }
+      .fraction .den { padding: 0.18em 0.6em 0; }
+      @media (max-width: 34rem) {
+        .formula-line { grid-template-columns: 6.9em auto 1fr; font-size: 0.98rem; }
+        figure.formula { padding: 1.25rem 1rem; }
+      }
+
+      .genres { font-style: italic; }
+
+      aside.note {
+        margin: 1.8em 0;
+        padding: 1.1rem 1.3rem;
+        background: var(--aside-bg);
+        border-radius: 4px;
+        font-size: 1.05rem;
+        color: var(--muted);
+      }
+      aside.note p { margin: 0; }
+
+      .task-word {
+        font-style: italic;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .closing-rule {
+        border: none;
+        border-top: 1px solid var(--rule);
+        margin: 3.5rem auto 0;
+        width: 4rem;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        a { transition: color 120ms ease; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Show, Don&rsquo;t Tell</h1>
+      <p class="subtitle">
+        Two streams in data visualization &mdash; Tufte&rsquo;s, and Segel &amp; Heer&rsquo;s &mdash;
+        and what real readers do with each.
+      </p>
+
+      <p>
+        According to Muse, there are at least two streams: one is Tufte, the other is
+        Segel &amp; Heer. The textbook and article Muse recommends are Edward Tufte&rsquo;s
+        <cite>The Visual Display of Quantitative Information</cite> (1983) and
+        <cite>Narrative Visualization: Telling Stories with Data</cite>, respectively.
+        <cite>Storytelling with Data</cite> by Cole Nussbaumer Knaflic is another reference
+        in the second stream. Let us look at these two directions separately.
+      </p>
+
+      <section class="stream">
+        <p class="stream-label">The first stream<br />Tufte</p>
+        <p>
+          One of the fundamental principles of good statistical graphics is:
+        </p>
+        <blockquote class="principle">
+          <p>
+            &ldquo;Above all else show the data.&rdquo;
+            <span class="gloss">
+              Tufte adds that &ldquo;the principle is the basis for a theory of data graphics.&rdquo;
+            </span>
+          </p>
+        </blockquote>
+        <p>He then defines the &ldquo;data-ink ratio&rdquo; as follows:</p>
+
+        <figure class="formula" aria-label="Definition of the data-ink ratio">
+          <div class="formula-lines">
+            <div class="formula-line">
+              <span class="lhs">Data-ink ratio</span>
+              <span class="eq">=</span>
+              <span class="fraction">
+                <span class="num">data-ink</span>
+                <span class="den">total ink used to print the graphic</span>
+              </span>
+            </div>
+            <div class="formula-line">
+              <span class="lhs" aria-hidden="true"></span>
+              <span class="eq">=</span>
+              <span>
+                proportion of a graphic&rsquo;s ink devoted to the non-redundant
+                display of data-information
+              </span>
+            </div>
+            <div class="formula-line">
+              <span class="lhs" aria-hidden="true"></span>
+              <span class="eq">=</span>
+              <span>
+                1.0 &minus; proportion of a graphic that can be erased without
+                loss of data-information.
+              </span>
+            </div>
+          </div>
+        </figure>
+
+        <p>
+          This ratio should be maximized (within reason), which leads to the second
+          principle: &ldquo;Erase non-data-ink (within reason).&rdquo; As he puts it,
+          &ldquo;Every bit of ink on a graphic requires a reason, and nearly always that
+          reason should be that the ink presents new information.&rdquo; In his philosophy,
+          the design of a data visualization should guide the reader to the sense and
+          substance of the data, and prompt new ideas.
+        </p>
+      </section>
+
+      <section class="stream">
+        <p class="stream-label">The second stream<br />Segel &amp; Heer</p>
+        <p>
+          The second philosophy is to be a storyteller. In my imagination, a storyteller
+          is someone who carries a picture book, guiding the audience into the world
+          sketched by the book and its narrative. In Segel &amp; Heer&rsquo;s study, they
+          compiled seven genres of narrative visualization:
+          <span class="genres">magazine style, annotated chart, partitioned poster,
+          flow chart, comic strip, slide show, and video</span> &mdash; which can be
+          further classified into author-driven and reader-driven experiences, according
+          to interactivity and messaging. Muse said that
+          <cite>Storytelling with Data</cite> by Cole Nussbaumer Knaflic extended their
+          analysis and frameworks. The &ldquo;takeaways&rdquo; may well have been
+          popularized by this book.
+        </p>
+      </section>
+
+      <h2>Can we study this through real feedback?</h2>
+
+      <p>
+        In the study by
+        <a href="https://vcg.seas.harvard.edu/publications/20150101-beyond-memorability-visualization-recognition-and-recall">Borkin et al. (2015)</a>,
+        they analyzed the eye movements of 33 participants reading graphs. Their finding
+        was that titles and supporting text should convey the message of a visualization.
+        Kong, Liu &amp; Karahalios (2018, 2019) further found that when a title and a
+        chart point in different directions, readers&rsquo; recall of the main message
+        more often follows the title &mdash; even though most still judge the
+        visualization as neutral. Furthermore, Stokes et al. (2022) showed that, within
+        the scope of their study, readers preferred charts with more textual annotation,
+        mainly because the added text supplied context they would otherwise miss.
+      </p>
+
+      <aside class="note">
+        <p>
+          (Muse also mentioned that, through its conversation with me, it noticed I tend
+          to avoid some words. I think it is because some AI-generated words are really
+          hard to read.)
+        </p>
+      </aside>
+
+      <h2>Some conclusions from Muse</h2>
+
+      <p>
+        I found some of these comments really interesting, so I am keeping them here.
+        In Muse&rsquo;s words, the choice between &ldquo;showing&rdquo; and
+        &ldquo;telling&rdquo; isn&rsquo;t a matter of &ldquo;taste&rdquo;; it&rsquo;s a
+        matter of the <span class="task-word">task</span> at hand.
+      </p>
+
+      <p>
+        For tasks involving persuasion &mdash; such as presentations, news reporting, or
+        marketing &mdash; you should &ldquo;tell.&rdquo; Readers have limited time, and
+        the author has a specific agenda; stating the conclusion in the headline is a
+        responsible approach.
+      </p>
+
+      <p>
+        For tasks involving verification &mdash; such as auditing tools, research
+        dashboards, or enabling others to validate your models &mdash; you should
+        &ldquo;show.&rdquo; In these cases, the reader&rsquo;s job is to do their own
+        reasoning. If the author presents the conclusion upfront, it introduces bias
+        rather than providing assistance. Kong&rsquo;s research makes this clear: a
+        concluding statement leads readers to remember the author&rsquo;s claims while
+        mistakenly believing the charts themselves are neutral. For a model subject to
+        scrutiny, this is the worst possible outcome.
+      </p>
+
+      <p>
+        As for my current task, my website falls into the latter category. Visitors come
+        to examine the rationale behind a specific stock purchase &mdash; not to be
+        persuaded by me. Therefore, the correct design for this page is to show all the
+        information in the data correctly, and leave the decision to the visitors.
+      </p>
+
+      <p>
+        Writing absolutely no text carries its own risks. This is a point highlighted by
+        the research of Stokes &amp; Hearst. Muse&rsquo;s suggestion is to include a
+        single caption phrased as a question, like &ldquo;How much money was allocated
+        by the model versus the rules?&rdquo; This question directs the viewer&rsquo;s
+        attention without providing the answer. It sidesteps the bias Kong warns
+        against &mdash; preventing a premature conclusion from short-circuiting the
+        viewer&rsquo;s own reasoning &mdash; while supplying the necessary context to
+        understand what the chart is asking.
+      </p>
+
+      <p>
+        Muse also set up a method for validating a visualization: a few agents are asked
+        related questions about it. It has been useful so far. But let&rsquo;s see what
+        can be improved in a test with real people.
+      </p>
+      <p>
+        By the way, there is <a href="ex.py">a exercise python scripts</a> though I'm done trying to fit it into the paragraph (lol).
+      </p>
+
+      <hr class="closing-rule" />
+    </main>
+  </body>
+</html>
+
