@@ -92,9 +92,9 @@
 				<h2 id="issue-1482"><span class="no">1.</span> Issue #1482: Ability to disable and suppress all errors but those explicitly enabled</h2>
 				<p class="meta">Issue: <a href="https://github.com/facebook/pyrefly/issues/1482">#1482</a> &middot; PR: <a href="https://github.com/meta/pyrefly/pull/5553">#5553</a> (merged)</p>
 				<p>According to the early session history in Claude, I may have chosen #1482 first but later changed to #2586 because of the suggestion of my mentor. So this one I came back to afterwards.</p>
-				<p>The CLI already had <code>--only</code>: only show the error kinds you name. But there was no way to say the same thing in the config file, so you had to type it on every command. The fix adds the counterpart to <code>pyrefly.toml</code>:</p>
+				<p>The reason why Claude suggests me do this first is that many details are discussed by previous discussion and part of this issue have be done by other <a href="https://github.com/pyrefly-org/pyrefly/pull/1753">pr</a>: CLI already had <code>--only</code>: only show the error kinds you've assigned. But there was no way to say the same thing "in the config file", so you had to type it on every command. This would be really annoyed. So there is still a need for The the counterpart to <code>pyrefly.toml</code>, for example:</p>
 				<pre><code>only = ["bad-assignment"]</code></pre>
-				<p>Before writing code, I agreed on six points with the maintainer in the issue:</p>
+				<p>Before writing code, I agreed (actually is not me but Claude; and just learn from he. By the way, to save my token, I turned to Sonnet. Another reason is the character of Sonnet I feel is remarkably grounded and very steady.) on six points with the maintainer in the issue, as the following:</p>
 				<ul>
 					<li>Filter at the output stage, the same way the CLI does.</li>
 					<li>Use a kebab-case array key: <code>only = ["bad-assignment"]</code>.</li>
@@ -103,29 +103,17 @@
 					<li>Add tests confirming that <code>--suppress-errors</code> and <code>--update-baseline</code> also follow the filter.</li>
 					<li>Update <code>schemas/pyrefly.json</code> and <code>configuration.mdx</code>.</li>
 				</ul>
-				<p>The nearest template in the codebase was <code>min-severity</code>, which already travels from CLI argument to config file to a merge step where the CLI wins, so I followed that path.</p>
-				<p>The interesting decision was one I added myself, outside the six points. What should <code>only = []</code> mean? I ran the experiment:</p>
-				<pre><code># pyrefly.toml
-only = []
-
-# test.py
-x: str = 1
-
-$ pyrefly check
-INFO 0 errors   # exit code 0, before the validation was added
-
-# same test.py, but with an empty pyrefly.toml
-$ pyrefly check
-# 1 error: bad-assignment   (exit code 1)</code></pre>
-				<p>The reason is simple once you read the code: the filter is a set, and an empty set contains nothing, so every error is filtered out. The check silently passes, forever, with no warning.</p>
-				<p>So I made config loading reject <code>only = []</code> as a configuration error. Because this went beyond what we had agreed, I said so openly in the PR summary and listed it as an open question, so the maintainer could ask me to treat it as &ldquo;unset&rdquo; instead. The PR was approved without requesting a change.</p>
-				<p class="diff-caption">Simplified diff (schematic, not verbatim upstream code):</p>
+				<p>In this implementation, Claude suggested to propose a little bit about how the fix would be. Because the nearest template in the codebase was <code>min-severity</code>, which already travels from CLI argument to config file to a merge step where the CLI wins, so Claude suggested me to follow that path. (To be honest, this feels like a classic anime dungeon crawl, and Claude is just like a veteran adventurer guiding me through it -- But somehow Claude sticks to the AI_Policy too firmly to let me feel a little upset from time to time.)</p>
+				<p>One interesting added decision is also found by Claude, concerning <code>only = []</code>. As I recall, Claude brought this up before, though feeling it was okay to leave it as is in the words. However, I think this will eventually be filed an issue, so I'd rather just handle it now. In my view, since the setting of <code>only = []</code> would be reported no errors, this absolutely would be misusedi by people with bad intentions. With the guide of Claude, indeed the setting of <code>only = []</code> would report zero error. So the simplest thing is to reject it by taking empty setting as a configuration error. Claude cares more about that this went beyond what have been verified in the discussion, so I just left a note about empty config in the PR summary. Just as I thought, the PR was approved without requesting a change.</p>
+				<p class="diff-caption">Simplified diff (briefly demostration):</p>
 				<pre class="diff"><code><span class="dl del">- struct ConfigFile { /* no `only` field at all */ }</span><span class="dl del">- // and once added naively: only = [] -&gt; empty filter set -&gt; INFO 0 errors</span><span class="dl add">+ struct ConfigFile { only: Option&lt;Vec&lt;ErrorKind&gt;&gt;, /* ... */ }</span><span class="dl add">+ let only = cli.only.or(config.only); // CLI replaces config, no merging</span><span class="dl add">+ if only == Some(vec![]) { bail!("`only` must not be empty") } // reject at load</span></code></pre>
 				<p class="lesson"><strong>Lesson:</strong> an empty config that makes everything pass is worse than an error. A tool that fails loudly can be fixed; a tool that silently says &ldquo;0 errors&rdquo; teaches you to trust a check that never ran.</p>
 
 				<hr>
 				<h2 id="issue-2586"><span class="no">2.</span> Issue #2586: Widen the synthesized <code>__init__</code> parameter for fields with a custom pydantic schema</h2>
 				<p class="meta">Issue: <a href="https://github.com/facebook/pyrefly/issues/2586">#2586</a> &middot; PR: <a href="https://github.com/meta/pyrefly/pull/5432">#5432</a> &middot; first attempt: <a href="https://github.com/facebook/pyrefly/pull/3798">#3798</a> (closed)</p>
+				<p>It's because a slighly knowledge of Pydantic that I got a suggest of this issue. This issue lies in how annoatation from Pydantic should be inherited via parent class. There was one pr, but the previous attempt may be too widen. I suspect it fell off the radar due to the engineers' workload and the fact that it's not particularly severe. (Or they just left it for new-comers like me !?)</p>
+				<p>The issue is like:</p>
 				<pre><code>from typing import Annotated
 
 import numpy as np
@@ -144,8 +132,8 @@ Model(dtype="&gt;i4")
 # after the fix: accepted -- the plain validator
 #   accepts arbitrary input, and "&gt;i4" is valid at runtime</code></pre>
 				<p>In a strict pydantic model, a field like <code>dtype: Annotated[np.dtype, DTypeAdapter()]</code> got a synthesized <code>__init__</code> parameter of type <code>dtype[Any]</code>, so passing <code>"&gt;i4"</code> was reported as <code>bad-argument-type</code>. But <code>DTypeAdapter</code> provides a custom schema through <code>__get_pydantic_core_schema__</code>, a plain validator that accepts arbitrary input and converts it. At runtime <code>"&gt;i4"</code> is perfectly legal. Pyrefly cannot know what a custom schema hook will accept, so checking the constructor argument against the declared field type produces a false positive. (This only showed up in strict mode; in lax mode the parameter was already <code>Any</code>.)</p>
-				<p>My first attempt, PR #3798, set the field&rsquo;s <code>converter_param</code> to <code>Any</code>, which indirectly widened the <code>__init__</code> parameter. The reviewer, rchen152, closed it. The direction was accepted &mdash; widen the init parameter &mdash; but the implementation was rejected, because <code>converter_param</code> also governs attribute assignment checking. With my change, <code>m.dtype = "anything"</code> would have become legal too. I had widened more than the boundary that was actually wrong.</p>
-				<p>The final version adds a new init-only boolean flag, <code>pydantic_has_custom_schema</code>, on <code>DataclassFieldKeywords</code>. Only the synthesized <code>__init__</code> parameter is widened; attribute assignment is still checked as before. Detection looks at which class defines the hook: a hook defined outside pydantic counts; inside pydantic, only <code>BeforeValidator</code>, <code>PlainValidator</code>, and <code>WrapValidator</code> count, because those receive the raw input. <code>AfterValidator</code> and things like <code>UuidVersion</code> run on already-validated values, so their input type is still the declared type and should not be widened. There were also two extra holes to plug: in the <code>AssignedInBody</code> path, flags were being dropped for fields with a default value or with <code>= Field(...)</code>, so the widening silently did not apply there.</p>
+				<p>As Claude points out about the reviewer's comment, the author of PR #3798 set the field&rsquo;s <code>converter_param</code> to <code>Any</code>, which indirectly widened the <code>__init__</code> parameter. Because <code>converter_param</code> also governs attribute assignment checking, this attempt would lead to the case that <code>m.dtype = "anything"</code> would have become legal too. Claude teaches me that I had widened more than the boundary that was actually wrong.</p>
+				<p>While I don't have a full grasp of it yet, Claude guides me a way to add a new init-only boolean flag, <code>pydantic_has_custom_schema</code>, on <code>DataclassFieldKeywords</code>. Only the synthesized <code>__init__</code> parameter is widened; attribute assignment is still checked as before. Detection looks at which class defines the hook: a hook defined outside pydantic counts; inside pydantic, only <code>BeforeValidator</code>, <code>PlainValidator</code>, and <code>WrapValidator</code> count, because those receive the raw input. <code>AfterValidator</code> and things like <code>UuidVersion</code> run on already-validated values, so their input type is still the declared type and should not be widened. There were also two extra holes to plug: in the <code>AssignedInBody</code> path, flags were being dropped for fields with a default value or with <code>= Field(...)</code>, so the widening silently did not apply there.</p>
 				<p class="diff-caption">Simplified diff (schematic, not verbatim upstream code):</p>
 				<pre class="diff"><code><span class="dl del">- converter_param = Any // first attempt: also governs assignment,</span><span class="dl del">-                       // so m.dtype = "anything" would slip through</span><span class="dl add">+ pydantic_has_custom_schema: bool // new init-only flag on DataclassFieldKeywords</span><span class="dl add">+ if flag { init_param = Any }     // widen only the synthesized __init__ parameter</span><span class="dl">  // converter_param untouched: attribute assignment is still checked</span></code></pre>
 				<p class="lesson"><strong>Lesson:</strong> widen exactly the boundary that is wrong, no wider. A closed PR is not a failed conversation &mdash; &ldquo;direction accepted, implementation rejected&rdquo; is actually a very precise piece of information, if you read it that way.</p>
